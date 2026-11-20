@@ -61,15 +61,26 @@ def chapters_overlap(a, b) -> bool:
 
 
 def load_releases(source: Path) -> list[dict]:
-    """Current releases, best first, followed by archived ones."""
+    """Current releases, best first, followed by archived ones.
+
+    A release in episodes/archive is archived even when data.json still lists it:
+    the source sometimes archives a superseded release without removing it from
+    the active episodes. Its data.json fields are kept, as they are the fuller ones.
+    """
     data = json.loads((source / "metadata/data.json").read_text(encoding="utf-8"))
-    current = [dict(info, crc=crc, archived=False) for crc, info in data["episodes"].items()]
-    current.sort(key=lambda r: (str(r.get("released", "")), resolution(r), r["crc"]), reverse=True)
     archived = []
     for path in sorted((source / "episodes/archive").glob("*.yml")):
         info = yaml.safe_load(path.read_text(encoding="utf-8"))
         crc = str((info.get("hashes") or {}).get("crc32") or path.stem).upper()
         archived.append(dict(info, crc=crc, archived=True))
+    archived_crcs = {release["crc"] for release in archived}
+    current = []
+    for crc, info in data["episodes"].items():
+        if crc.upper() in archived_crcs:
+            archived = [r if r["crc"] != crc.upper() else dict(info, crc=r["crc"], archived=True) for r in archived]
+        else:
+            current.append(dict(info, crc=crc, archived=False))
+    current.sort(key=lambda r: (str(r.get("released", "")), resolution(r), r["crc"]), reverse=True)
     return current + archived
 
 
