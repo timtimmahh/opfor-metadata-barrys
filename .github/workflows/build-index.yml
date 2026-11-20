@@ -1,16 +1,25 @@
 name: Build metadata index
 
+# Pulls the latest releases from ladyisatis/one-pace-metadata (updated hourly from
+# the One Pace release feed), adds them to the NFOs and overrides, and rebuilds
+# metadata-index.json. opfor reads the committed index on `opfor sync`.
 on:
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch: {}
   push:
-    branches: [master]
+    branches: [main]
     paths:
-      - "chapters.json"
       - "One Pace/**"
       - "scripts/**"
+      - ".github/workflows/build-index.yml"
 
 permissions:
   contents: write
+
+concurrency:
+  group: build-index
+  cancel-in-progress: false
 
 jobs:
   build-index:
@@ -18,24 +27,47 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Thumbnails are not needed to build the index.
+          sparse-checkout: |
+            /*
+            !*-thumb.png
+            !*-thumb.jpg
+          sparse-checkout-cone-mode: false
+
+      - name: Checkout one-pace-metadata
+        uses: actions/checkout@v4
+        with:
+          repository: ladyisatis/one-pace-metadata
+          ref: v2
+          path: .one-pace-metadata
+          sparse-checkout: |
+            metadata/data.json
+            metadata/status.json
+            episodes/archive
+          sparse-checkout-cone-mode: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Build metadata-index.json
-        run: python3 scripts/build_metadata_index.py
+      - name: Install dependencies
+        run: python3 -m pip install --quiet "pyyaml>=6"
 
-      - name: Commit updated index
-        if: github.event_name == 'push'
+      - name: Sync releases and rebuild metadata-index.json
+        run: python3 scripts/sync_one_pace_metadata.py --source .one-pace-metadata
+
+      - name: Commit updated metadata
+        if: github.event_name != 'pull_request'
         run: |
-          if git diff --quiet -- "One Pace/metadata-index.json"; then
-            echo "No changes to metadata-index.json"
+          git add -A "One Pace" scripts/index_overrides.json scripts/releases.json
+          if git diff --cached --quiet; then
+            echo "No metadata changes"
             exit 0
           fi
+          version=$(python3 -c 'import json; print(json.load(open(".one-pace-metadata/metadata/status.json"))["version"])')
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "One Pace/metadata-index.json"
-          git commit -m "chore: regenerate metadata-index.json [skip ci]"
+          git commit -m "chore: sync one-pace-metadata v${version} [skip ci]"
           git push

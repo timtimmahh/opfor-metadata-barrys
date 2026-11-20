@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 HEX_HASH = re.compile(r"[0-9A-Fa-f]{8}")
 ID = re.compile(r"onepace:[a-z0-9-]+:[a-z0-9-]+(?::[a-z0-9-]+)*")
 RANGES = r"\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*"
-OVERRIDE_FIELDS = {"id", "episode_id", "variant", "aliases"}
+OVERRIDE_FIELDS = {"id", "episode_id", "variant", "aliases", "generated"}
+RELEASE_STATUSES = ("current", "archived", "unknown")
 
 
 def without_brackets(text: str) -> str:
@@ -142,7 +143,23 @@ def filenames_for(stem: str, overrides: dict) -> list[str]:
     return sorted(names)
 
 
-def build_index(library: Path, overrides: dict) -> dict:
+def release_list(filenames: list[str], releases: dict) -> list[dict]:
+    """Every filename with its status in one-pace-metadata, newest current first."""
+    result = []
+    for name in filenames:
+        info = releases.get(name, {})
+        status = info.get("status", "unknown")
+        if status not in RELEASE_STATUSES:
+            raise ValueError(f"{name}: unknown release status {status!r}")
+        result.append({"filename": name, "status": status,
+                       "released": info.get("released") or None})
+    result.sort(key=lambda r: r["released"] or "", reverse=True)
+    result.sort(key=lambda r: RELEASE_STATUSES.index(r["status"]))
+    return result
+
+
+def build_index(library: Path, overrides: dict, releases: dict | None = None) -> dict:
+    releases = releases or {}
     library = library.resolve()
     xml_root(library / "tvshow.nfo", "tvshow")
     if not isinstance(overrides, dict):
@@ -233,6 +250,7 @@ def build_index(library: Path, overrides: dict) -> dict:
                     "filenames": filenames,
                     "release_hashes": hashes,
                     "chapters": chapter_info(path.stem, root, arc_root),
+                    "releases": release_list(filenames, releases),
                 }
                 for name in filenames:
                     insert_lookup(by_filename, name, entry_id, "filename")
@@ -259,7 +277,7 @@ def build_index(library: Path, overrides: dict) -> dict:
         raise ValueError(
             f"Overrides reference missing/excluded NFOs: {', '.join(sorted(stale))}")
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "source": "barrys-one-pace",
         "arcs": arcs,
         "entries": entries,
@@ -274,6 +292,9 @@ def main() -> int:
     parser.add_argument("--library", type=Path, default=ROOT / "One Pace")
     parser.add_argument("--overrides", type=Path,
                         default=ROOT / "scripts" / "index_overrides.json")
+    parser.add_argument("--releases", type=Path,
+                        default=ROOT / "scripts" / "releases.json",
+                        help="Release status per filename, written by sync_one_pace_metadata.py")
     parser.add_argument("--check", action="store_true",
                         help="Fail if the committed index differs; never write")
     args = parser.parse_args()
@@ -281,7 +302,8 @@ def main() -> int:
     temporary = None
     try:
         overrides = json.loads(args.overrides.read_text(encoding="utf-8"))
-        index = build_index(args.library, overrides)
+        releases = json.loads(args.releases.read_text(encoding="utf-8")) if args.releases.exists() else {}
+        index = build_index(args.library, overrides, releases)
         data = (json.dumps(index, ensure_ascii=False, indent=2,
                 sort_keys=True) + "\n").encode("utf-8")
         current = output.read_bytes() if output.exists() else None
