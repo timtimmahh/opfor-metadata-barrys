@@ -6,12 +6,16 @@ Existing NFOs stay in place, so entry IDs, folders and artwork stay stable:
 - A release of an episode we already have becomes a filename alias of its NFO.
 - An episode we don't have gets a new NFO, using the same fields as
   OnePaceOrganizer's process_nfo().
-- A re-cut (same episode number, no chapters in common) also gets a new NFO,
-  because the existing title and plot describe different content.
+- A re-cut (same episode number, no chapters in common, and no current release
+  left of the old cut) takes over the episode: it gets a new NFO, because the
+  old title and plot describe different content, and the old cut's filenames
+  become archived aliases of it, so opfor offers the re-cut as a re-release.
+  The old cut's NFO and thumbnail are removed; libraries that still have the old
+  video keep their local copy.
 
 NFOs created here are marked "generated" in index_overrides.json and rewritten on
 every run, so they pick up descriptions published after the release. Barry's NFOs
-are never modified.
+are never modified, only removed when a re-cut replaces them.
 
 Aliases are merged into index_overrides.json, and each filename's release status
 (current or archived in one-pace-metadata) is written to releases.json. Then
@@ -135,8 +139,9 @@ def episode_nfo(release: dict, description: dict, season: int, episode: int) -> 
 
 
 class Sync:
-    def __init__(self, library: Path, overrides: dict, source: Path):
+    def __init__(self, library: Path, overrides: dict, source: Path, current_stems: set[str]):
         self.library = library
+        self.current_stems = current_stems
         self.overrides = overrides
         data = json.loads((source / "metadata/data.json").read_text(encoding="utf-8"))
         self.descriptions = {(d["arc"], d["episode"]): d for d in data["descriptions"]["en"]}
@@ -152,6 +157,7 @@ class Sync:
             if entry["variant"] in ("standard", "extended"):
                 self.by_key[(entry["episode_id"], entry["variant"] == "extended")] = entry_id
         self.new_files: dict[Path, bytes] = {}
+        self.removed_files: list[Path] = []
         self.releases: dict[str, dict] = {}
         self.report = defaultdict(list)
 
@@ -218,6 +224,48 @@ class Sync:
         self.by_hash[release["crc"]] = entry_id
         return entry_id
 
+    def filenames(self, entry_id: str) -> list[str]:
+        path = self.entries[entry_id]["nfo_path"]
+        return [stem_of(path.rsplit("/", 1)[-1].removesuffix(".nfo")),
+                *self.overrides.get(path, {}).get("aliases", [])]
+
+    def replace_cut(self, old_id: str, new_id: str):
+        """Hand the old cut's episode over to the re-cut at new_id.
+
+        The re-cut's NFO keeps its path; it takes the episode ID, the old cut's
+        filenames become its aliases, and the old cut's NFO and thumbnails go.
+        """
+        old_path = self.entries[old_id]["nfo_path"]
+        new_path = self.entries[new_id]["nfo_path"]
+        old_names = self.filenames(old_id)
+        self.overrides.pop(old_path, None)
+        override = self.overrides[new_path]
+        override["episode_id"] = self.entries[old_id]["episode_id"]
+        override["aliases"] = sorted({*override.get("aliases", []), *old_names})
+        base = self.library / old_path.removesuffix(".nfo")
+        for path in (self.library / old_path, Path(f"{base}-thumb.png"), Path(f"{base}-thumb.jpg")):
+            if path.exists():
+                self.removed_files.append(path)
+        entry = self.entries.pop(new_id)
+        entry["episode_id"] = override["episode_id"]
+        self.entries[old_id] = entry
+        self.by_key[(entry["episode_id"], entry["variant"] == "extended")] = old_id
+        for name in old_names + [n for n, i in self.by_filename.items() if i == new_id]:
+            self.by_filename[name] = old_id
+        self.report["re-cut replaces the old cut"].append(
+            f"{new_path.split('/')[-1]} (replaces {old_path.split('/')[-1]})")
+
+    def migrate_recut(self, stem: str):
+        """Fold a re-cut generated as its own episode (ID "<episode>-<crc>") into the episode."""
+        entry_id = self.by_filename[stem]
+        entry = self.entries[entry_id]
+        match = re.fullmatch(r"(.+)-[0-9a-f]{8}", entry["episode_id"])
+        if not match or not self.overrides.get(entry["nfo_path"], {}).get("generated"):
+            return
+        old_id = self.by_key.get((match[1], entry["variant"] == "extended"))
+        if old_id and not self.current_stems & set(self.filenames(old_id)):
+            self.replace_cut(old_id, entry_id)
+
     def apply(self, release: dict):
         name, crc = file_name(release), release["crc"]
         if not name:
@@ -229,6 +277,7 @@ class Sync:
             self.releases[stem] = {"status": status, "released": str(release.get("released") or ""), "crc32": crc}
         if stem in self.by_filename:
             if not release["archived"]:
+                self.migrate_recut(stem)
                 self.refresh(release, stem)
             return
         if crc in self.by_hash:
@@ -261,9 +310,13 @@ class Sync:
                 f"{stem} (vs {self.entries[target]['nfo_path'].split('/')[-1]})")
         else:
             recut_id = f"{episode_id}-{crc.lower()}"
-            self.generate(release, stem, recut_id)
-            self.report["new NFO: re-cut with different chapters"].append(
-                f"{stem} (vs {self.entries[target]['nfo_path'].split('/')[-1]})")
+            new_id = self.generate(release, stem, recut_id)
+            if self.current_stems & set(self.filenames(target)):
+                # The old cut is still a current release: keep both episodes.
+                self.report["new NFO: re-cut next to a current cut"].append(
+                    f"{stem} (vs {self.entries[target]['nfo_path'].split('/')[-1]})")
+            else:
+                self.replace_cut(target, new_id)
 
 
 def main() -> int:
@@ -277,8 +330,10 @@ def main() -> int:
     try:
         status = json.loads((args.source / "metadata/status.json").read_text(encoding="utf-8"))
         overrides = json.loads(args.overrides.read_text(encoding="utf-8"))
-        sync = Sync(args.library.resolve(), overrides, args.source)
-        for release in load_releases(args.source):
+        releases = load_releases(args.source)
+        current_stems = {stem_of(file_name(r)) for r in releases if not r["archived"] and file_name(r)}
+        sync = Sync(args.library.resolve(), overrides, args.source, current_stems)
+        for release in releases:
             sync.apply(release)
     except (OSError, ValueError, KeyError, yaml.YAMLError) as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -295,6 +350,8 @@ def main() -> int:
 
     for path, data in sync.new_files.items():
         path.write_bytes(data)
+    for path in sync.removed_files:
+        path.unlink()
     args.overrides.write_text(
         json.dumps(overrides, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     args.releases.write_text(

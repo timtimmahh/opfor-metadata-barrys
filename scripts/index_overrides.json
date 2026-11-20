@@ -226,12 +226,18 @@
     ]
   },
   "[One Pace][431-441] Post-Enies Lobby [720p]/[One Pace][435] Post-Enies Lobby 03 [1080p][C9E0CD24].nfo": {
-    "episode_id": "onepace:post-enies-lobby:003-c9e0cd24",
+    "aliases": [
+      "[One Pace][436-437] Post-Enies Lobby 03 [720p][2C843A0F]"
+    ],
+    "episode_id": "onepace:post-enies-lobby:003",
     "generated": true,
     "variant": "standard"
   },
   "[One Pace][431-441] Post-Enies Lobby [720p]/[One Pace][436-437] Post-Enies Lobby 04 [1080p][C57AE4F8].nfo": {
-    "episode_id": "onepace:post-enies-lobby:004-c57ae4f8",
+    "aliases": [
+      "[One Pace][438-439] Post-Enies Lobby 04 [720p][659EF70C]"
+    ],
+    "episode_id": "onepace:post-enies-lobby:004",
     "generated": true,
     "variant": "standard"
   },

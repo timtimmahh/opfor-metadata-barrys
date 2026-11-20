@@ -528,9 +528,9 @@
     "[One Pace][431-432] Post-Enies Lobby 01 [720p][216595EE]": "onepace:post-enies-lobby:001:standard",
     "[One Pace][433-434] Post-Enies Lobby 02 [1080p][0EBD0069]": "onepace:post-enies-lobby:002:standard",
     "[One Pace][433-435] Post-Enies Lobby 02 [720p][344EA844]": "onepace:post-enies-lobby:002:standard",
-    "[One Pace][435] Post-Enies Lobby 03 [1080p][C9E0CD24]": "onepace:post-enies-lobby:003-c9e0cd24:standard",
+    "[One Pace][435] Post-Enies Lobby 03 [1080p][C9E0CD24]": "onepace:post-enies-lobby:003:standard",
     "[One Pace][436-437] Post-Enies Lobby 03 [720p][2C843A0F]": "onepace:post-enies-lobby:003:standard",
-    "[One Pace][436-437] Post-Enies Lobby 04 [1080p][C57AE4F8]": "onepace:post-enies-lobby:004-c57ae4f8:standard",
+    "[One Pace][436-437] Post-Enies Lobby 04 [1080p][C57AE4F8]": "onepace:post-enies-lobby:004:standard",
     "[One Pace][438-439] Post-Enies Lobby 04 [720p][659EF70C]": "onepace:post-enies-lobby:004:standard",
     "[One Pace][440-441] Post-Enies Lobby 05 [720p][CEF78887]": "onepace:post-enies-lobby:005:standard",
     "[One Pace][45-47] Baratie 02 [1080p][9BD35F80]": "onepace:baratie:002:standard",
@@ -1218,7 +1218,7 @@
     "C408DA06": "onepace:post-enies-lobby:001:standard",
     "C4106519": "onepace:enies-lobby:019:standard",
     "C51CB284": "onepace:arabasta:011:standard",
-    "C57AE4F8": "onepace:post-enies-lobby:004-c57ae4f8:standard",
+    "C57AE4F8": "onepace:post-enies-lobby:004:standard",
     "C5FB1123": "onepace:reverie:001:standard",
     "C6120876": "onepace:skypiea:004:standard",
     "C63FCD71": "onepace:drum-island:006:standard",
@@ -1228,7 +1228,7 @@
     "C9362978": "onepace:dressrosa:018:standard",
     "C951349C": "onepace:skypiea:025:standard",
     "C99E7631": "onepace:wano:053:standard",
-    "C9E0CD24": "onepace:post-enies-lobby:003-c9e0cd24:standard",
+    "C9E0CD24": "onepace:post-enies-lobby:003:standard",
     "CA3683BA": "onepace:egghead:014:extended",
     "CA3F14A8": "onepace:egghead:001:standard",
     "CA509241": "onepace:little-garden:004:standard",
@@ -9970,7 +9970,7 @@
       "title": "[433-435] The Extent of the Grand Line and The 600,000,000 Crew!",
       "variant": "standard"
     },
-    "onepace:post-enies-lobby:003-c9e0cd24:standard": {
+    "onepace:post-enies-lobby:003:standard": {
       "arc_id": "post-enies-lobby",
       "chapters": {
         "kind": "manga",
@@ -9982,15 +9982,17 @@
         ],
         "source": "filename"
       },
-      "episode_id": "onepace:post-enies-lobby:003-c9e0cd24",
+      "episode_id": "onepace:post-enies-lobby:003",
       "episode_number": 3,
       "filenames": [
-        "[One Pace][435] Post-Enies Lobby 03 [1080p][C9E0CD24]"
+        "[One Pace][435] Post-Enies Lobby 03 [1080p][C9E0CD24]",
+        "[One Pace][436-437] Post-Enies Lobby 03 [720p][2C843A0F]"
       ],
       "kind": "episode",
       "nfo_path": "[One Pace][431-441] Post-Enies Lobby [720p]/[One Pace][435] Post-Enies Lobby 03 [1080p][C9E0CD24].nfo",
       "originaltitle": "Chapters 435, Episodes 316-320",
       "release_hashes": [
+        "2C843A0F",
         "C9E0CD24"
       ],
       "releases": [
@@ -9998,37 +10000,7 @@
           "filename": "[One Pace][435] Post-Enies Lobby 03 [1080p][C9E0CD24]",
           "released": "2026-10-04 11:52:12",
           "status": "current"
-        }
-      ],
-      "season_number": 20,
-      "source_episode": 3,
-      "title": "[435] You Have My Sympathies",
-      "variant": "standard"
-    },
-    "onepace:post-enies-lobby:003:standard": {
-      "arc_id": "post-enies-lobby",
-      "chapters": {
-        "kind": "manga",
-        "ranges": [
-          [
-            436,
-            437
-          ]
-        ],
-        "source": "filename"
-      },
-      "episode_id": "onepace:post-enies-lobby:003",
-      "episode_number": 3,
-      "filenames": [
-        "[One Pace][436-437] Post-Enies Lobby 03 [720p][2C843A0F]"
-      ],
-      "kind": "episode",
-      "nfo_path": "[One Pace][431-441] Post-Enies Lobby [720p]/[One Pace][436-437] Post-Enies Lobby 03 [720p][2C843A0F].nfo",
-      "originaltitle": "Chapters 436-437, Episodes 321-322",
-      "release_hashes": [
-        "2C843A0F"
-      ],
-      "releases": [
+        },
         {
           "filename": "[One Pace][436-437] Post-Enies Lobby 03 [720p][2C843A0F]",
           "released": "2013-06-19",
@@ -10037,10 +10009,10 @@
       ],
       "season_number": 20,
       "source_episode": 3,
-      "title": "[436-437] Forgive Yourself! Franky Departs!",
+      "title": "[435] You Have My Sympathies",
       "variant": "standard"
     },
-    "onepace:post-enies-lobby:004-c57ae4f8:standard": {
+    "onepace:post-enies-lobby:004:standard": {
       "arc_id": "post-enies-lobby",
       "chapters": {
         "kind": "manga",
@@ -10052,15 +10024,17 @@
         ],
         "source": "filename"
       },
-      "episode_id": "onepace:post-enies-lobby:004-c57ae4f8",
+      "episode_id": "onepace:post-enies-lobby:004",
       "episode_number": 4,
       "filenames": [
-        "[One Pace][436-437] Post-Enies Lobby 04 [1080p][C57AE4F8]"
+        "[One Pace][436-437] Post-Enies Lobby 04 [1080p][C57AE4F8]",
+        "[One Pace][438-439] Post-Enies Lobby 04 [720p][659EF70C]"
       ],
       "kind": "episode",
       "nfo_path": "[One Pace][431-441] Post-Enies Lobby [720p]/[One Pace][436-437] Post-Enies Lobby 04 [1080p][C57AE4F8].nfo",
       "originaltitle": "Chapters 436-437, Episodes 321-322",
       "release_hashes": [
+        "659EF70C",
         "C57AE4F8"
       ],
       "releases": [
@@ -10068,37 +10042,7 @@
           "filename": "[One Pace][436-437] Post-Enies Lobby 04 [1080p][C57AE4F8]",
           "released": "2026-11-08 21:55:33",
           "status": "current"
-        }
-      ],
-      "season_number": 20,
-      "source_episode": 4,
-      "title": "[436-437] Briefs from Franky House",
-      "variant": "standard"
-    },
-    "onepace:post-enies-lobby:004:standard": {
-      "arc_id": "post-enies-lobby",
-      "chapters": {
-        "kind": "manga",
-        "ranges": [
-          [
-            438,
-            439
-          ]
-        ],
-        "source": "filename"
-      },
-      "episode_id": "onepace:post-enies-lobby:004",
-      "episode_number": 4,
-      "filenames": [
-        "[One Pace][438-439] Post-Enies Lobby 04 [720p][659EF70C]"
-      ],
-      "kind": "episode",
-      "nfo_path": "[One Pace][431-441] Post-Enies Lobby [720p]/[One Pace][438-439] Post-Enies Lobby 04 [720p][659EF70C].nfo",
-      "originaltitle": "Chapters 438-439, Episodes 323-324",
-      "release_hashes": [
-        "659EF70C"
-      ],
-      "releases": [
+        },
         {
           "filename": "[One Pace][438-439] Post-Enies Lobby 04 [720p][659EF70C]",
           "released": "2013-06-26",
@@ -10107,7 +10051,7 @@
       ],
       "season_number": 20,
       "source_episode": 4,
-      "title": "[438-439] The Astonishing Thousand Sunny and Usopp's Tearful Apology!",
+      "title": "[436-437] Briefs from Franky House",
       "variant": "standard"
     },
     "onepace:post-enies-lobby:005:standard": {

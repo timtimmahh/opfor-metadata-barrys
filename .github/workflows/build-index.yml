@@ -62,6 +62,14 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           git add -A "One Pace" scripts/index_overrides.json scripts/releases.json
+          # A re-cut removes the old cut's NFO. Its thumbnails are outside the
+          # sparse checkout, so remove them from the index explicitly.
+          git diff --cached --name-only --diff-filter=D -z -- "One Pace" |
+            while IFS= read -r -d '' nfo; do
+              case "$nfo" in *.nfo) ;; *) continue ;; esac
+              base="${nfo%.nfo}"
+              git rm -q --cached --sparse --ignore-unmatch -- "$base-thumb.png" "$base-thumb.jpg"
+            done
           if git diff --cached --quiet; then
             echo "No metadata changes"
             exit 0
