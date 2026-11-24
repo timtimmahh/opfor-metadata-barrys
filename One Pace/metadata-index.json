@@ -314,6 +314,7 @@
     "[One Pace][1011-1012] Wano 61 [1080p][1EF3F26C]": "onepace:wano:061:standard",
     "[One Pace][1012-1013] Wano 62 Extended [1080p][3EC45BF1]": "onepace:wano:062:extended",
     "[One Pace][1012-1013] Wano 62 [1080p][562018E8]": "onepace:wano:062:standard",
+    "[One Pace][1014-1015] Wano 63 [1080p][45539BC1]": "onepace:wano:063:standard",
     "[One Pace][103-105] Reverse Mountain 02 Extended [1080p][3B7CBD0F]": "onepace:reverse-mountain:002:extended",
     "[One Pace][103-105] Reverse Mountain 02 [1080p][103B04A7]": "onepace:reverse-mountain:002:standard",
     "[One Pace][103-105] Reverse Mountain 02 [1080p][5195CDBC]": "onepace:reverse-mountain:002:standard",
@@ -947,6 +948,7 @@
     "437F9E8D": "onepace:whole-cake-island:023:standard",
     "43A0D1DF": "onepace:wano:030:standard",
     "448628C9": "onepace:egghead:011:standard",
+    "45539BC1": "onepace:wano:063:standard",
     "460CC2CD": "onepace:skypiea:013:standard",
     "46C9CFF8": "onepace:enies-lobby:006:standard",
     "479D510C": "onepace:impel-down:001:standard",
@@ -16748,6 +16750,41 @@
       "season_number": 35,
       "source_episode": 62,
       "title": "[1012-1013] Anarchy in the BM",
+      "variant": "standard"
+    },
+    "onepace:wano:063:standard": {
+      "arc_id": "wano",
+      "chapters": {
+        "kind": "manga",
+        "ranges": [
+          [
+            1014,
+            1015
+          ]
+        ],
+        "source": "filename"
+      },
+      "episode_id": "onepace:wano:063",
+      "episode_number": 63,
+      "filenames": [
+        "[One Pace][1014-1015] Wano 63 [1080p][45539BC1]"
+      ],
+      "kind": "episode",
+      "nfo_path": "[One Pace][909-1057] Wano [1080p]/[One Pace][1014-1015] Wano 63 [1080p][45539BC1].nfo",
+      "originaltitle": "Chapters 1014-1015, Episodes 1034-1036",
+      "release_hashes": [
+        "45539BC1"
+      ],
+      "releases": [
+        {
+          "filename": "[One Pace][1014-1015] Wano 63 [1080p][45539BC1]",
+          "released": "2026-11-23 15:01:31",
+          "status": "current"
+        }
+      ],
+      "season_number": 35,
+      "source_episode": 63,
+      "title": "[1014-1015] The Ham",
       "variant": "standard"
     },
     "onepace:water-seven:001:standard": {
